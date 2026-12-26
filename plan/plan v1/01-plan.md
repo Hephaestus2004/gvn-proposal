@@ -6,7 +6,7 @@
 
 ## 1. Executive decision
 
-GVN SafeStart does not need a replacement for its landing page, Fillout intake, or PayMongo. Its primary problem is **duplicate operational data and repeated manual coordination after intake**: one booking is copied between email/messages, Google Sheets, Google Calendar, and instructor communications, and reschedules repeat the same work. The system should therefore be built as a school-owned operational source of truth for students, bookings, sessions, instructors, availability, attendance, and audit history.
+GVN SafeStart does not need a replacement for its landing page, current intake form (provider TBC), or PayMongo. Its primary problem is **duplicate operational data and repeated manual coordination after intake**: one booking is copied between email/messages, Google Sheets, Google Calendar, and instructor communications, and reschedules repeat the same work. The system should therefore be built as a school-owned operational source of truth for students, bookings, sessions, instructors, availability, attendance, and audit history.
 
 QR/NFC, portals, analytics, and public completion records are secondary capabilities. They should be introduced only after the core request-to-confirmation and rescheduling workflow is reliable. The proposed solution must preserve human payment verification and admin scheduling judgment; it must not become a payment ledger, payroll system, or licensing system.
 
@@ -43,13 +43,13 @@ The landing page, current intake experience, PayMongo security, and human paymen
 ### Phase 0 objectives
 
 - Confirm ownership, privacy, scheduling, payment-status, attendance, and migration decisions.
-- Obtain a complete Fillout field list and representative webhook payload.
+- Obtain a complete field list from the confirmed intake provider and a representative webhook/API payload.
 - Baseline weekly bookings, reschedules, confirmation time, and admin minutes per booking.
 - Agree a signed Phase 1 scope and acceptance criteria.
 
 ### Phase 1 outcomes
 
-- A Fillout submission creates or matches a student, booking, and draft sessions without retyping.
+- A submission from the confirmed intake provider creates or matches a student, booking, and draft sessions without retyping.
 - Admins can validate payment status, select eligible instructors, resolve clashes, and confirm from one request queue.
 - Confirmation or rescheduling updates the core record, Google Calendar mirror, and notifications from one action.
 - Sheets remains an automated mirror during adoption; it is not a second source of truth.
@@ -71,7 +71,7 @@ The landing page, current intake experience, PayMongo security, and human paymen
 ### In scope
 
 - Core relational data model and school-owned operational records.
-- Fillout webhook ingestion with raw payload retention and idempotency.
+- Intake-provider webhook/API ingestion (provider TBC) with raw payload retention and idempotency.
 - Student, booker, booking, session, instructor, area, package, editable pricing, availability, notification, attendance, tag, user/role, and audit entities.
 - Admin and super-admin web workflows; instructor mobile PWA in Phase 2; student portal in Phase 2.
 - Clash detection, eligibility suggestions, per-session rescheduling, calendar mirroring, Sheets mirroring, notifications, and auditability.
@@ -81,7 +81,7 @@ The landing page, current intake experience, PayMongo security, and human paymen
 
 - Payment processing, PayMongo replacement, payment amount accounting, refunds, or instructor pay/payroll.
 - Driver licensing training, LTO certificates, license guarantees, or regulatory claims.
-- Replacing the landing page or Fillout in Phase 1.
+- Replacing the landing page or current intake form in Phase 1.
 - Automated payment approval; humans remain responsible for verification.
 - Public student attendance/progress exposure, full-name public profiles, or a PIN-only security model.
 - Two-way Google Calendar editing by default.
@@ -109,22 +109,33 @@ The landing page, current intake experience, PayMongo security, and human paymen
 
 ## 8. Documentation operating rule
 
-Documentation is a deliverable, not a final report. Every change, decision, assumption, open question, risk disposition, and scope exception must be recorded in the plan set before implementation proceeds. Each subagent must return an evidence note, affected files, decisions made, unresolved questions, and verification performed. The orchestrator maintains the decision log, change log, and scope ledger and rejects undocumented changes.
+Documentation is a deliverable, not a final report. Every change, decision, assumption, open question, risk disposition, and scope exception must be recorded in the plan set before implementation proceeds. Each subagent must return an evidence note, affected files, decisions made, unresolved questions, and verification performed. The orchestrator maintains the decision log, change log, and scope ledger and rejects undocumented changes. Assignment records and completion reports are maintained in `04-delegation-and-documentation.md` and linked from `05-work-log.md`; scope-impacting decisions must also update this plan, `03-risk-analysis.md`, and `06-scope-ledger.md`. No Phase 1 backlog or implementation assignment may begin until Phase 0 evidence is complete and a signed scope baseline exists.
 
 ## 9. Immediate next actions
 
 1. Run the Phase 0 discovery workshop using the 26 legacy follow-up questions as the starting checklist.
 2. Confirm canonical business identity, legal/privacy roles, account ownership, and hosting model.
-3. Capture Fillout webhook sample, Calendar topology, Sheet dependencies, notification channels, and instructor device/connectivity constraints.
+3. Capture the confirmed provider's webhook/API sample, Calendar topology, Sheet dependencies, notification channels, and instructor device/connectivity constraints.
 4. Approve Phase 1 scope, success metrics, migration boundary, and parallel-run exit criteria.
 5. Produce implementation backlog only after those decisions are documented.
+
+### Phase 0 assignment status
+
+| Workstream | Assignment | Status | Expected output | Implementation authorization |
+|---|---|---|---|---|
+| A — Discovery/data contract | `04-delegation-and-documentation.md` §10; `completion-reports/phase-0-A-discovery-data-contract.md` | Report received; gate blocked | Provider decision, field contract, identity/dedupe rules, migration boundary | None |
+| B — Scheduling domain | `04-delegation-and-documentation.md` §10; `completion-reports/phase-0-B-scheduling-domain.md` | Report received; gate blocked | Rule table, domain findings, test cases | None |
+| F — Security/privacy | `04-delegation-and-documentation.md` §10; `completion-reports/phase-0-F-security-privacy.md` | Report received; gate blocked | Threat model, permission matrix, privacy controls | None |
+| H — UX/content/trust | `04-delegation-and-documentation.md` §10; `completion-reports/phase-0-H-ux-content-trust.md` | Report received; gate blocked | Safe copy, claim register, UX acceptance criteria | None |
+
+These are bounded, research-only Phase 0 assignments. They do not authorize implementation, publication, provider selection, schema freeze, or scope expansion. Gate 0 remains open until required evidence, client decisions, and the signed Phase 1 scope baseline are recorded.
 
 ## Decision log
 
 | ID | Decision | Basis | Status |
 |---|---|---|---|
 | D-001 | Treat duplicate operational data as the primary problem | Client brief, memory notes, review notes, system plan | Accepted for planning |
-| D-002 | Keep Fillout, PayMongo, and human payment verification in Phase 1 | Client constraints and current strengths | Accepted for planning |
+| D-002 | Keep the current intake provider (TBC pending Phase 0 confirmation), PayMongo, and human payment verification in Phase 1 | Client constraints and current strengths; provider contradiction remains unresolved | Proposed, provider TBC |
 | D-003 | Make the custom system the source of truth; use one-way mirrors initially | Legacy system plan and adoption risk | Proposed |
 | D-004 | Defer public profiles, graduate NFC, and advanced analytics until core workflow works | Review notes and privacy risk | Proposed |
 | D-005 | Require explicit client confirmation for public facts and ownership | Client-profile evidence boundary | Required |

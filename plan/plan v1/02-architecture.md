@@ -4,14 +4,14 @@
 
 ## 1. Architecture intent
 
-Build one operational core that owns canonical records and workflows. Existing tools remain at the edges: Fillout sends intake, PayMongo remains the payment surface, Google Calendar and Sheets receive controlled mirrors, and email/SMS/Messenger are notification channels. Portals are role-specific views of the same core, not separate databases.
+Build one operational core that owns canonical records and workflows. Existing tools remain at the edges: the confirmed intake provider (currently TBC) sends intake, PayMongo remains the payment surface, Google Calendar and Sheets receive controlled mirrors, and email/SMS/Messenger are notification channels. Portals are role-specific views of the same core, not separate databases.
 
 ## 2. Logical architecture
 
 ```text
 Prospects / Students
         |
-Website + social pages -> Fillout intake -> Intake adapter/webhook
+Website + social pages -> current intake form (provider TBC) -> Intake adapter/webhook
         |                                  |
 Payment via PayMongo ---------------------+-> Raw intake + idempotency
                                            |
@@ -33,7 +33,7 @@ Payment via PayMongo ---------------------+-> Raw intake + idempotency
 
 ### 3.1 Intake adapter
 
-- Accept Fillout webhook events.
+- Accept webhook/API events from the confirmed intake provider (currently TBC; legacy evidence says Fillout while public audit identifies Jotform).
 - Persist the original payload and receipt metadata.
 - Verify authenticity where supported, reject malformed events, and make processing idempotent.
 - Map conditional fields without losing unknown fields.
@@ -134,6 +134,13 @@ Payment via PayMongo ---------------------+-> Raw intake + idempotency
 6. Curriculum/skills checklist and who maintains it.
 7. Notification channels, consent, and budget.
 8. Migration period, baseline metrics, and parallel-run exit threshold.
+
+## 9. Phase 0 contract status
+
+- Intake provider, account owner, form ID/version, complete field export, conditional logic, and representative webhook/API payload remain TBC pending client confirmation.
+- Scheduling roster, working hours, travel buffers, effective pricing dates, exception policies, and substitution rules remain TBC.
+- Controller/processor roles, account custody, retention periods, attendance evidence, GPS purpose, notification recipients, and public/private boundaries remain TBC.
+- No provider-specific schema, integration endpoint, or implementation contract may be frozen until these decisions are documented in the plan set.
 
 ## Architecture verification checklist
 

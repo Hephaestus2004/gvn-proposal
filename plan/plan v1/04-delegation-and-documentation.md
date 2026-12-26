@@ -87,6 +87,8 @@ Before an orchestrator accepts work, the subagent returns:
 - Migration, rollout, rollback, and operational notes.
 - Documentation updates made.
 
+Each accepted or blocked assignment must have a durable Markdown report under `plan/plan v1/completion-reports/`. The report path and report status must be recorded in the Phase 0 report register and linked from `05-work-log.md`. Session/board messages may supplement the report but are not the system of record. A blocked report is complete as evidence when its blocker, evidence, unresolved questions, validation, and next action are documented.
+
 ## 7. Documentation is always working
 
 Maintain these artifacts as living records under `plan/plan v1/`:
@@ -136,4 +138,24 @@ Analytics, public completion records, graduate NFC, referral tags, and availabil
 
 ## 10. Current assignment state
 
-No implementation subagent is authorized by this plan yet. The next authorized action is Phase 0 discovery assignment using the template above, followed by client decisions and a signed scope baseline.
+No implementation subagent is authorized by this plan. Phase 0 discovery assignments have been issued as bounded, read-only evidence workstreams:
+
+| Assignment | Objective | Scope / allowed surfaces | Out of scope | Evidence / inputs | Deliverable / acceptance | Tests / documentation / stop conditions |
+|---|---|---|---|---|---|---|
+| A — Discovery/data contract | Confirm intake provider, fields, webhook/API capability, identity/dedupe rules, and migration boundary | Read-only review of `docs/**` and `plan/plan v1/**` | Implementation, provider selection, schema freeze, production changes, secrets | Legacy intake docs, client-profile audit, plans 01–04 and 06; client payload required | Evidence note, open questions, proposed contract; accepted only with cited evidence and explicit TBCs | Cross-check provider/field/payload/migration terms; update 04/05 and linked risks/scope; stop on provider contradiction, missing payload, or privacy uncertainty |
+| B — Scheduling domain | Extract areas, municipalities, packages, durations, rates, capabilities, travel, availability, and status rules | Read-only review of `docs/**` and `plan/plan v1/**` | Hard-coded rules, implementation, policy invention, production changes | Legacy rate matrix, workflow notes, public audit, plans 01–04 and 06; client policy decisions required | Rule table, findings, test cases, TBCs; accepted only when source class and gaps are explicit | Check exceptions and conflicting coverage; update 04/05 and linked risks/scope; stop on contradictory rules or missing client decisions |
+| F — Security/privacy | Define roles, authentication, minimization, retention, consent, public/private boundary, and ownership questions | Read-only review of `docs/**` and `plan/plan v1/**` | Legal conclusions, privacy-policy publication, implementation, production data, secrets | Legacy privacy sections, client-profile guardrails, plans 01–04 and 06; client/legal decisions required | Threat/privacy note and permission recommendations; accepted only with unresolved items marked TBC | Review data classes, roles, consent, retention, ownership; update 04/05 and linked risks/scope; stop on privacy uncertainty, secrets, or unverified legal assumptions |
+| H — UX/content/trust | Identify safe customer-state copy, policies, evidence-backed claims, and prohibited claims | Read-only review of `docs/**` and `plan/plan v1/**` | Publication, unverified claims, platform-specific copy, implementation | Public audit, legacy disclaimers, competitor analysis, plans 01–04 and 06; client confirmation required | Safe wording, claim register, UX acceptance criteria; accepted only with evidence class and TBCs | Check request/confirmation, licensing, privacy, competitor claims; update 04/05 and linked risks/scope; stop on contradiction or unverified claim |
+
+### Phase 0 report register
+
+| Assignment | Report status | Gate status | Report file | Blocking reason / next action |
+|---|---|---|---|---|
+| A — Discovery/data contract | Received | Blocked | `completion-reports/phase-0-A-discovery-data-contract.md` | Fillout/Jotform conflict; obtain canonical provider, ownership, full export, and payload |
+| B — Scheduling domain | Received | Blocked | `completion-reports/phase-0-B-scheduling-domain.md` | Client decisions required for current rules, policies, and exception states |
+| F — Security/privacy | Received | Blocked | `completion-reports/phase-0-F-security-privacy.md` | Privacy, ownership, retention, consent, public fields, and auth decisions unresolved |
+| H — UX/content/trust | Received | Blocked | `completion-reports/phase-0-H-ux-content-trust.md` | Public facts, policies, provider, ownership, and claims require confirmation |
+
+Assignments are research-only and may recommend decisions but may not redefine scope, edit production artifacts, or authorize implementation. The durable A, B, F, and H completion reports listed above confirm that Gate 0 remains blocked: legacy documentation identifies Fillout while the public audit identifies a live Jotform form. No canonical provider, intake schema, or adapter contract may be frozen until the client confirms the provider and supplies the complete field export, conditional/hidden fields, and representative webhook/API payload.
+
+The next authorized action is to complete the Phase 0 evidence reports, record their findings and unresolved questions, obtain client decisions, and produce a signed scope baseline before implementation assignments. Session/board messages are supplementary evidence only; the completion-report files are the durable system of record. No implementation artifacts are created.
