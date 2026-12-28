@@ -137,9 +137,9 @@ const model = (() => {
     const candidate = state.instructors.find(i => i.name === candidateName);
     if (!candidate) return ['Select a valid instructor.'];
     const reasons = [];
-    if (!candidate.areas.includes(request.area)) reasons.push('Area not covered');
-    if (!candidate.vehicles.includes(request.vehicle)) reasons.push('Vehicle arrangement not supported');
-    if (!candidate.transmissions.includes(request.transmission)) reasons.push('Transmission not supported');
+    if (!candidate.areas.includes(request.area)) reasons.push(`${request.area} not covered`);
+    if (!candidate.vehicles.includes(request.vehicle)) reasons.push(`${request.vehicle} not supported`);
+    if (!candidate.transmissions.includes(request.transmission)) reasons.push(`${request.transmission} transmission not supported`);
     const a = start(session);
     if (!Number.isFinite(a) || !Number.isFinite(session.hours) || session.hours <= 0) return [...reasons, 'Invalid schedule'];
     const end = a + session.hours * 60;
@@ -151,8 +151,9 @@ const model = (() => {
         if (!sameInstructor && r.studentId !== request.studentId) continue;
         const b = start(other);
         const gap = Math.max(b - end, a - (b + other.hours * 60));
-        if (gap < 0) reasons.push(`${sameInstructor ? 'Instructor' : 'Student'} overlap with ${other.id}`);
-        else if (sameInstructor && gap < state.buffer) reasons.push(`Travel buffer of ${state.buffer} min required near ${other.id}`);
+        const slot = `${other.id} (${other.date} ${other.time}, ${other.hours} h)`;
+        if (gap < 0) reasons.push(`${r.studentId === request.studentId ? 'Student' : 'Instructor'} overlap with ${slot}`);
+        else if (sameInstructor && gap < state.buffer) reasons.push(`Travel buffer of ${state.buffer} min required near ${slot}`);
       }
     }
     return reasons;

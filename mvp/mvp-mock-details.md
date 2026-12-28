@@ -238,3 +238,11 @@ Alternative states: `Rescheduled`, `Cancelled`, `No-show`, `Exception`
 Serve `mvp/` locally with `python -m http.server 4173 --bind 127.0.0.1` from that directory. Open `http://127.0.0.1:4173/`. Use fictional details only. Records and theme persist in this browser; Settings > Reset mock data restores the sample records. This is not authenticated or shared storage.
 
 Try R-1002: record reservation verification, review Instructor C's overlap, choose an eligible instructor for both sessions and approve. Open a session to change its date with a reason, inspect the mock message and audit timeline, simulate sync and complete the lesson. The sample schedule starts in January 2027. All rates, availability and policies remain mock/TBC.
+
+## Client walkthrough: dispatch and changes
+
+Use a fresh browser profile with fictional records. All times are Philippine time.
+
+1. In Requests, find R-1002. Save Reservation verified. Try Instructor C for both sessions to demonstrate the overlap before moving R-1008. Choose Instructor D for both, confirm, then move the first session to January 20 with a reason. Check the notification preview, audit entry and simulated sync.
+2. In Schedule, select Instructor C and January 10. R-1008 still occupies its slot despite the change request. Use Reschedule, choose January 22 and record a reason. Close the drawer and jump to January 22 to verify the move. Switch to Week and clear the filters to compare the other instructors.
+3. Ask the dispatcher which travel buffers, pickup details, substitution rules and approval steps match actual practice. Record exceptions before treating the demo settings as policy. A zero count means no matching sessions, not guaranteed instructor availability.

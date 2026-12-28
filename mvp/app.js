@@ -7,7 +7,7 @@ const request = id => db.requests.find(r => r.id === id);
 const pending = r => r.sessions.some(s => s.status === 'Draft');
 const esc = value => String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const date = iso => new Date(iso).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const stamp = iso => new Date(iso).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+const stamp = iso => new Date(iso).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Manila'})+' PHT';
 const options = (items, selected) => items.map(v => `<option ${v===selected?'selected':''}>${esc(v)}</option>`).join('');
 const select = (label,key,items,value) => `<label>${label}<select name="${key}">${options(items,value)}</select></label>`;
 const field = (label,key,type='text',value='') => `<label>${label}<input required name="${key}" type="${type}" value="${esc(value)}"></label>`;
@@ -53,13 +53,17 @@ function go(key, status='All requests') {
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches) $('main').animate([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'none'}],180);
 }
 function timeline(events) {
-  return events.map(e=>`<article class="event"><strong>${esc(e.from || e.id)} &rarr; ${esc(e.to)}</strong><p>${esc(e.reason)}</p><small>${esc(e.actor)} &middot; ${e.id} &middot; ${stamp(e.at)}</small></article>`).join('') || empty('No activity yet.');
+  return events.map(e=>{
+    const title=e.from==='Scheduled'&&e.to==='Scheduled'?'Session rescheduled':
+      e.from&&e.from!==e.to?`${esc(e.from)} &rarr; ${esc(e.to)}`:esc(e.to);
+    return `<article class="event"><strong>${title}</strong><p>${esc(e.reason)}</p><small>${esc(e.id)} &middot; ${esc(e.actor)} &middot; ${stamp(e.at)}</small></article>`;
+  }).join('') || empty('No activity yet.');
 }
 function bookingRow(r,session) {
   const p=student(r.studentId), s=session || r.sessions.find(s=>['Scheduled','Draft'].includes(s.status)) || r.sessions[0];
   return `<button class="booking" data-act="open" data-id="${r.id}" data-session="${session?.id||''}">
     <span class="initials">${esc(p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join(''))}</span>
-    <span><strong>${esc(p.name)}</strong> <small>${r.id}</small><small class="block">${esc(r.area)} &middot; ${esc(r.pkg)} &middot; ${date(s.date)}, ${s.time}</small>
+    <span><strong>${esc(p.name)}</strong> <small>${r.id}</small><small class="block">${esc(r.area)} &middot; ${esc(r.pkg)} &middot; ${s.status==='Draft'?'Proposed: ':''}${date(s.date)}, ${s.time}</small>
     <small class="block">${session?esc(s.instructor):esc(r.payment)+(p.name!==p.booker?' &middot; Booker: '+esc(p.booker):'')}</small></span>
     ${badge(r.status)}<span class="arrow" aria-hidden="true">&rsaquo;</span></button>`;
 }
@@ -126,7 +130,7 @@ const labels={clarify:'Request clarification',cancel:'Cancel booking',requestCha
 function editor(s) {
   return `<fieldset data-slot="${s.id}" class="stack"><legend>${s.id} · ${+s.hours.toFixed(2)} h</legend>
     <div class="grid">${field('Date','date','date',s.date)}${field('Start','time','time',s.time)}</div>
-    ${select('Instructor','instructor',['Choose instructor',...db.instructors.map(i=>i.name)],s.instructor)}<div class="checks"></div></fieldset>`;
+    ${select('Instructor','instructor',['Choose instructor',...db.instructors.map(i=>i.name)],s.instructor)}<div class="checks" aria-live="polite"></div></fieldset>`;
 }
 function proposals(form) {
   const r=request(current);
@@ -141,33 +145,53 @@ function eligibility(form) {
   const r={...request(current),sessions:proposals(form)};
   form.querySelectorAll('[data-slot]').forEach(el=>{
     const s=r.sessions.find(x=>x.id===el.dataset.slot);
-    el.querySelector('.checks').innerHTML=db.instructors.map(i=>{
+    const checks=el.querySelector('.checks');
+    if(!s.date||!s.time) {
+      checks.textContent='Enter a date and start time to check availability.';
+      return;
+    }
+    const eligible=[],blocked=[];
+    for(const i of db.instructors) {
       const reasons=model.check(r,s,i.name);
-      return `<small class="${reasons.length?'':'eligible'}">${esc(i.name)}: ${esc(reasons.join('; ')||'Eligible')}</small>`;
-    }).join('');
+      if(!reasons.length) eligible.push(i.name);
+      else blocked.push(`<small><strong>${esc(i.name)}:</strong> ${esc(reasons.join('; '))}</small>`);
+    }
+    const hint=!eligible.length?'No instructor available. Try another date or start time.':
+      s.instructor&&!eligible.includes(s.instructor)?'Choose an eligible instructor or change the time.':'';
+    checks.innerHTML=`${hint?`<strong>${hint}</strong>`:''}${eligible.length?`<small class="eligible">Eligible: ${esc(eligible.join(', '))}</small>`:''}${blocked.join('')}`;
   });
 }
 function openRequest(id,sessionId) {
   current=id;
   const r=request(id),p=student(r.studentId),draft=pending(r),live=r.sessions.some(s=>s.status==='Scheduled');
   const selected=r.sessions.find(s=>s.id===sessionId)||r.sessions.find(s=>s.status==='Scheduled')||r.sessions[0];
+  const events=db.events.filter(e=>e.id===id);
+  const change=r.status==='Reschedule requested'&&events.find(e=>e.to===r.status&&e.from!==r.status);
   show(id,`<div class="spread">${action('profile',esc(p.name),p.id,'link')}${badge(r.status)}</div>
+    ${draft?'<p><strong>Request only.</strong> No time is reserved until you approve the schedule.</p>':''}
+    ${change?`<p><strong>Change requested:</strong> ${esc(change.reason)}<br>The schedule is unchanged. Select Reschedule on the affected session.</p>`:''}
     <small>Booking form · ${stamp(r.submitted)} · Admin: Kim</small>${contact(p)}
     <p>${esc(r.pkg)} · ${r.vehicle} · ${r.transmission}<br>Permit and proof: mock references only</p>
-    <form data-form="payment" class="row">${select('Manual payment status','payment',model.payments,r.payment)}<button class="secondary">Save status</button></form>
-    ${draft?`<form class="stack" data-form="confirm"><h3>Proposed schedule</h3><p class="muted">Assign each session and verify payment before approval. Times are local to the Philippines.</p>
-      ${r.sessions.map(editor).join('')}<button class="primary" ${r.payment===model.payments[0]?'disabled':''}>Approve schedule &amp; confirm</button></form>`:
-    r.sessions.map(s=>`<section class="slot ${s===selected?'selected':''}"><strong>${date(s.date)} · ${s.time} · ${+s.hours.toFixed(2)} h</strong><p>${esc(s.instructor)} · ${s.status}</p>
-      ${s.status==='Scheduled'?`<div class="row">${['reschedule','complete','noShow'].map(k=>action(k,labels[k],s.id,'link')).join('')}</div>`:''}</section>`).join('')}
+    <section><h3>Payment: ${esc(r.payment)}</h3><p class="muted">Record verification only. Saving does not collect money or confirm a schedule.</p>
+    <form data-form="payment" class="row">${select('Manual payment status','payment',model.payments,r.payment)}<button class="secondary">Save payment status</button></form></section>
+    ${draft?`<form class="stack" data-form="confirm"><h3>Proposed schedule</h3><p class="muted">Choose an eligible instructor for each session. Times are in Philippine time (PHT).</p>
+      ${r.sessions.map(editor).join('')}${r.payment===model.payments[0]?'<p>Save a verified payment status above to enable confirmation.</p>':''}<button class="primary" ${r.payment===model.payments[0]?'disabled':''}>Approve schedule &amp; confirm</button></form>`:
+    r.sessions.map(s=>`<section class="slot ${s===selected?'selected':''}"><small class="block">${s.id} · ${s.status}</small><strong>${date(s.date)} · ${s.time} PHT · ${+s.hours.toFixed(2)} h</strong><p>${esc(s.instructor||'No instructor assigned')}</p>
+      ${s.status==='Scheduled'?`${model.check(r,s,s.instructor).map(reason=>`<p><strong>Conflict:</strong> ${esc(reason)}. Use Reschedule to review alternatives.</p>`).join('')}
+      <div class="row">${['reschedule','complete','noShow'].map(k=>action(k,labels[k],s.id,'link')).join('')}</div>`:''}</section>`).join('')}
     <div class="row">${draft?action('clarify',labels.clarify):''}${live&&r.status!=='Reschedule requested'?action('requestChange',labels.requestChange):''}${live||draft?action('cancel',labels.cancel,'','danger'):''}</div>
-    <section class="stack slot"><h3>Mock delivery</h3><p>Calendar &amp; Sheets: ${r.mirror}</p>${['Ready','Exception'].includes(r.mirror)?action('sync','Simulate sync'):''}<small>${esc(r.notification)}</small></section>
-    <section><h3>Audit timeline</h3>${timeline(db.events.filter(e=>e.id===id))}</section>`);
+    <section class="stack slot"><h3>Notification preview</h3><p>${esc(r.notification).replace(/^Queued \(mock\): /,'<strong class="block">Queued in demo only</strong>').replaceAll('\n','<br>')}</p>
+    <small>No messages are sent. Calendar and Sheets sync is simulated.</small><p>Calendar &amp; Sheets: ${r.mirror}</p>${['Ready','Exception'].includes(r.mirror)?action('sync','Simulate sync'):''}</section>
+    <section><h3>Audit timeline</h3>${timeline(events)}</section>`);
   if(draft) eligibility($('[data-form="confirm"]'));
 }
 function reasonForm(key,id) {
   const s=request(current).sessions.find(x=>x.id===id);
   show(labels[key],`<form class="stack" data-form="${key}" data-session="${id}"><strong>${current} · ${esc(student(request(current).studentId).name)}</strong>
-    ${key==='reschedule'?editor(s):''}${field('Reason / notes','reason')}<div class="row">${action('open','Back',current)}<button class="primary">${labels[key]}</button></div></form>`);
+    ${s?`<p>Current session: ${date(s.date)} at ${s.time} PHT · ${esc(s.instructor)}</p>`:''}
+    ${key==='requestChange'?'<p>This records the request only. Use Reschedule on a session to change its time or instructor.</p>':''}
+    ${key==='reschedule'?`<p>Change the date, start time or instructor below. Saving updates this session and the mock notification.</p>${editor(s)}`:''}
+    ${field(key==='reschedule'?'Reason for change':'Reason / notes','reason')}<div class="row">${action('open','Back',current)}<button class="primary">${key==='reschedule'?'Save new schedule':labels[key]}</button></div></form>`);
   if(key==='reschedule') eligibility($('[data-form="reschedule"]'));
 }
 document.addEventListener('input',e=>{

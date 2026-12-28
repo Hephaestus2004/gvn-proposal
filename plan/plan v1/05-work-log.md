@@ -16,6 +16,8 @@
 | 2026-12-26 | Assignment H | Stored Phase 0 completion report; safe wording identified, publication remains blocked. | `completion-reports/phase-0-H-ux-content-trust.md`; `04-delegation-and-documentation.md` §6/§10 | P0-H; R-002, R-009, R-018; S-011, S-017, S-018 | Claim and copy guardrails documented; no publication authorized | Obtain client confirmation of provider, public facts, policies, and approved claims |
 | 2026-12-26 | Orchestrator | Normalized Phase 0 status vocabulary into report status versus gate status. | `01-plan.md`, `03-risk-analysis.md`, `04-delegation-and-documentation.md`, `05-work-log.md`, `06-scope-ledger.md` | P0-A/B/F/H; Gate 0 | Cross-document status table reconciled; implementation remains unauthorized | Maintain the same two-status vocabulary in subsequent updates |
 
+| 2026-12-28 | Mock UI, booking and schedule review | Refined glass surfaces, motion, request guidance, conflict details and day/week dispatch in the browser-only prototype. | `mvp/styles.css`, `app.js`, `model.js`, `schedule.js`, `schedule.css`, `mvp-mock-details.md` | S-003, S-006, S-007; no production scope change | Chrome at 320, 375, 768, 1051 and 1366 px: R-1002 conflict, confirmation, reschedule and simulated sync; R-1008 calendar move, filters and date navigation | Validate travel and approval rules with dispatch; Gate 0 remains open |
+
 ## Standing documentation rule
 
 Append an entry before or alongside every accepted change. Never overwrite history to make a decision appear earlier or more certain than it was.
